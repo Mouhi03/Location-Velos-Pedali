@@ -1,0 +1,13 @@
+{
+ "drain_station": "S-CAS-080",
+ "tourist_loop": [
+  "S-MAR-021",
+  "S-MAR-097",
+  "S-MAR-089"
+ ],
+ "fault_vehicle": "V-SC-0777",
+ "commuter_flows": {
+  "morning_utc": "06-10 residentiel -> centre_affaires",
+  "evening_utc": "17-20 centre_affaires -> residentiel"
+ }
+}
