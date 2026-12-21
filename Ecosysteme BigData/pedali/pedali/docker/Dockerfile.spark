@@ -1,0 +1,21 @@
+# Image unique pour Master, Workers et Jupyter : meme version de Python et memes JAR partout
+# (evite "Python in worker has different version than driver" et les ClassNotFound cote executors).
+# Jalon 2 : + connecteur Kafka, Delta Lake 3.2.0 (compatible Spark 3.5), GraphFrames 0.8.4 (Spark 3.5 / Scala 2.12).
+FROM apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+USER root
+ARG MVN=https://repo1.maven.org/maven2
+RUN pip3 --default-timeout=300 --retries 10 install --no-cache-dir pyspark==3.5.3 delta-spark==3.2.0 jupyterlab "pandas==2.2.3" matplotlib networkx \
+ && cd /opt/spark/jars \
+ && curl -fsSL -O $MVN/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar \
+ && curl -fsSL -O $MVN/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar \
+ && curl -fsSL -O $MVN/org/apache/spark/spark-sql-kafka-0-10_2.12/3.5.3/spark-sql-kafka-0-10_2.12-3.5.3.jar \
+ && curl -fsSL -O $MVN/org/apache/spark/spark-token-provider-kafka-0-10_2.12/3.5.3/spark-token-provider-kafka-0-10_2.12-3.5.3.jar \
+ && curl -fsSL -O $MVN/org/apache/kafka/kafka-clients/3.4.1/kafka-clients-3.4.1.jar \
+ && curl -fsSL -O $MVN/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar \
+ && curl -fsSL -O $MVN/io/delta/delta-spark_2.12/3.2.0/delta-spark_2.12-3.2.0.jar \
+ && curl -fsSL -O $MVN/io/delta/delta-storage/3.2.0/delta-storage-3.2.0.jar \
+ && (curl -fsSL -O https://repos.spark-packages.org/graphframes/graphframes/0.8.4-spark3.5-s_2.12/graphframes-0.8.4-spark3.5-s_2.12.jar \
+     || echo "ATTENTION : JAR GraphFrames non telecharge -> utiliser GRAPHFRAMES_PACKAGES (voir README)") \
+ && mkdir -p /home/spark/work && chown -R spark:spark /home/spark
+USER spark
+WORKDIR /home/spark/work

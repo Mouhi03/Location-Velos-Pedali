@@ -1,0 +1,13 @@
+# MinIO a retire ses images de Docker Hub (minio/minio, minio/mc) : on compile
+# le serveur et le client depuis les sources officielles (Go), sans image tierce.
+FROM golang:1.24-alpine AS build
+RUN apk add --no-cache git
+ENV CGO_ENABLED=0 GOTOOLCHAIN=auto
+RUN go install github.com/minio/minio@latest && go install github.com/minio/mc@latest
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates
+COPY --from=build /go/bin/minio /usr/local/bin/minio
+COPY --from=build /go/bin/mc /usr/local/bin/mc
+EXPOSE 9000 9001
+ENTRYPOINT ["minio"]
